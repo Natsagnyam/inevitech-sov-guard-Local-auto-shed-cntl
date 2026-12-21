@@ -1,0 +1,23 @@
+# Build artifacts & binaries
+build_lookUpTble
+build_lookUpTble_dbg
+build_lookUpTble_Lag
+build_lookUpTble_Lead
+build_lookUpTble_Lead_OK_b4
+build_lookUpTble_ub
+excite_shed
+natska-3d-droop-curved
+natska_droop_curved
+natska_droop_linear
+Shed_control
+sov_guard
+sov_guard_cpp
+sov_guard_user
+*.o
+*.out
+*.exe
+*.bak
+
+# Generated runtime logs / CSV / JSON (keep source & docs)
+*.csv
+*.json
