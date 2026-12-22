@@ -71,3 +71,29 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Shed control, droop control, Pressure share control, rejected-versions:
+
+![ExciteShed](/jpg/ExciteShed.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/ExciteShed_DroopControl.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/ExciteShed_3stageDroopControl_fixed.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/ExciteShed_3stageDroopControl.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/ExciteShed_corrected.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/ExciteShed_DroopControl.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/ExciteShed_swapped.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/shed_factor1_2_3.jpeg)
+
+![ExciteShed](/jpg/Bad_contrls/band_tuning1.png)
+
+![ExciteShed](/jpg/Bad_contrls/Odd_tuning.png)
+
+
+
+
+
