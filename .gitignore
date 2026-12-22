@@ -13,6 +13,8 @@ Shed_control
 sov_guard
 sov_guard_cpp
 sov_guard_user
+bench/cuda/lag_vs_relu
+bench/cuda/lag_vs_relu_roundtrip
 *.o
 *.out
 *.exe

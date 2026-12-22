@@ -94,6 +94,47 @@ SOFTWARE.
 ![ExciteShed](/jpg/Bad_contrls/Odd_tuning.png)
 
 
+---
 
+## CUDA Activation & Roundtrip Benchmark (`bench/cuda`)
 
+Evaluates a 3-stage fused `Lag()` relaxation/activation kernel (`Lag3`) against
+`ReLU` and `GELU` on **NVIDIA GeForce GTX 950 (Maxwell GM206, `sm_52`, 6 SMs / 768 CUDA cores)**
+under Ubuntu 24.04 (`nvidia-driver-580`, CUDA 12.0).
+
+### Theory & Math
+
+- **Discrete first-order lag update:**
+  $$y_k = y_{k-1} + \alpha (x - y_{k-1})$$
+  Implemented in `lag3_kernel` with `__fmaf_rn` (`my_quan` = $\alpha$) across 3 cascaded passes (`s1`, `s2`, `s3`), logging `idx`, `my_quan`, `x`, `s1`, `s2`, and `s3` in append mode to `bench/cuda/lag_log.txt`.
+- **Convergence across `my_quan` ($\alpha$):** remaining error scales as $(1 - \alpha)^3$, so `my_quan = 0.75f` leaves `0.015625` (`98.44%` settled) after 3 passes.
+- **PCIe vs. math:** on `N = 1,048,576` floats (4 MB H2D + 4 MB D2H), H2D/D2H transfers dominate roundtrip latency while kernel math stays around `~0.096–0.103 ms`.
+
+### Measured `my_quan` Sweep (50 iters, `sm_52`)
+
+| `my_quan` | ReLU (ms) | GELU (ms) | Lag3 (ms) | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `0.1000` | `2.8359` | `2.3513` | `2.3805` | Initial sweep |
+| `0.1500` | `2.3942` | `3.8501` | `2.3608` | Initial sweep |
+| `0.2500` | `2.4360` | `2.3426` | `2.4156` | Initial sweep |
+| `0.5000` | `2.6538` | `2.3567` | `2.3663` | Initial sweep |
+| `0.7500` | `2.5553` | `2.3477` | `2.3411` | Fastest `Lag3` in sweep |
+| `0.7500` | `2.6467` | `3.2480` | `2.9730` | Repeat run |
+| `0.5000` | `6.0452` | `3.2554` | `2.5861` | Repeat run |
+| `0.1500` | `2.4193` | `2.3431` | `2.3874` | Repeat run |
+| `0.7500` | `2.4182` | `2.4037` | `2.3882` | Latest winning run |
+
+### Build & Sweep
+
+cd ~/inevitech-sov-guard/bench/cuda
+nvcc -O3 -arch=sm_52 -lineinfo lag_vs_relu_roundtrip.cu -o lag_vs_relu_roundtrip
+./lag_vs_relu_roundtrip 0.75
+grep "^===" lag_log.txt
+
+Tune alpha, my_quan = 0.75 as 
+./lag_vs_relu_roundtrip 0.75
+![Run_lag_vs_relu_roundtrip_0_75](/jpg/lag_vs_relu_roundtrip_0_75.png)
+
+The result:  Tune = my_quan = 0.75 is the winner
+![lag_vs_relu_roundtrip_075_Test](/jpg/lag_vs_relu_roundtrip_Test.png)
 
