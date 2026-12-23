@@ -27,7 +27,7 @@ Shed_control.cpp runs strictly locally with zero network communication:
 3) Accepts Pressure (0..100%), table selector (1 for T=3, 2 for T=5), and Lead stage (1..3).
 4) Matches Pressure == user_option[idx] (with nearest-index fallback when Q8 rounding skips an exact integer) and computes local shedding (100% - natska% / 1 - idx_pu on shed_out1_Lead).
 
-## Plots & VerificationCascaded Droop & LagShift ComparisonsShedding & Lead ProfilesBuild & RunBashcd ~/inevitech-sov-guard
+## Plots & VerificationCascaded Droop & LagShift ComparisonsShedding & Lead ProfilesBuild & Run cd ~/inevitech-sov-guard
 
 Option1: T = 3; >>3; /8;  Pick shed_out1_Lead, shed_out2_Lead or shed_out3_Lead
 ![test_CLI](/jpg/T_shift_3.png)
@@ -138,3 +138,54 @@ Tune alpha, my_quan = 0.75 as
 The result:  Tune = my_quan = 0.75 is the winner
 ![lag_vs_relu_roundtrip_075_Test](/jpg/lag_vs_relu_roundtrip_Test.png)
 
+
+### Test Instructions (`bench/cuda`)
+
+1. **Compile for Maxwell (`sm_52` / GTX 950):**
+    
+   cd ~/inevitech-sov-guard/bench/cuda
+   nvcc -O3 -arch=sm_52 -lineinfo lag_vs_relu_roundtrip.cu -o lag_vs_relu_roundtrip
+
+Single-run CLI test ([stage: 1|2|3] [my_quan]):
+
+1 = s1, 2 = s2, 3 = s3
+
+Tested my_quan sweep values: 0.15, 0.25, 0.5, 0.75, 0.85
+
+The best option:  Quan = 0.85
+![Fastest_s1_085](/jpg/Fastest_s1_085.png)
+
+Other option:  Quan = 0.25  
+
+![Fastest_s1_085](/jpg/3_curved_option_Quan_0_25_Custom_DL_activation.png)
+
+Other option:  Quan = 0.75
+![Fastest_s1_085](/jpg/3_curved_option_Quan_0_75_Custom_DL_activation.png)
+
+
+ 
+./lag_vs_relu_roundtrip 2 0.25
+![lag_vs_relu_roundtrip_2_025](/jpg/lag_vs_relu_roundtrip_2_025.png)
+
+./lag_vs_relu_roundtrip 3 0.75
+![lag_vs_relu_roundtrip_2_025](/jpg/lag_vs_relu_roundtrip_3_075.png)
+
+Run all 3 block sweeps (appends traces to lag_log.txt without overwriting prior runs):
+
+Block1: curve = s1, my_quan = {0.15, 0.25, 0.5, 0.75, 0.85}
+
+Block2: curve = s2, my_quan = {0.15, 0.25, 0.5, 0.75, 0.85}
+
+Block3: curve = s3, my_quan = {0.15, 0.25, 0.5, 0.75, 0.85}
+
+ 
+chmod +x ~/inevitech-sov-guard/bench/cuda/run_lag_blocks.sh
+~/inevitech-sov-guard/bench/cuda/run_lag_blocks.sh
+Verify logged headers and stage traces:
+
+ 
+~/inevitech-sov-guard/bench/cuda/run_lag_blocks.sh
+grep -E "^(=== (Block|stage=))" ~/inevitech-sov-guard/bench/cuda/lag_log.txt
+![run_lag_blocks](/jpg/block-test.png)
+
+~/inevitech-sov-guard/bench/cuda$ nano lag_log.txt 
